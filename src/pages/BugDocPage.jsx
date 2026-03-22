@@ -30,8 +30,109 @@ const bugs = {
 
 const severityColor = { Critical: '#dc2626', High: '#ea580c', Medium: '#ca8a04', Low: '#2563eb' }
 
+const functionalRequirements = [
+  {
+    id: 'FR-01',
+    title: 'Catalog visibility',
+    details: 'The home page displays a product catalog with name, price, image, and quick actions for each product.',
+  },
+  {
+    id: 'FR-02',
+    title: 'Search and filtering',
+    details: 'Users can search products by keyword and only matching products should be shown.',
+  },
+  {
+    id: 'FR-03',
+    title: 'Product detail navigation',
+    details: 'Users can open a product details page from the catalog and review complete item information.',
+  },
+  {
+    id: 'FR-04',
+    title: 'Cart operations',
+    details: 'Users can add items to cart, update quantity, remove a specific item, and see cart totals calculated correctly.',
+  },
+  {
+    id: 'FR-05',
+    title: 'Checkout completion',
+    details: 'Users can submit checkout details and receive success only when the backend operation succeeds.',
+  },
+  {
+    id: 'FR-06',
+    title: 'Version behavior selection',
+    details: 'The app supports Version 1, 2, and 3 modes to simulate defect profiles for testing practice.',
+  },
+]
+
+const nonFunctionalRequirements = [
+  {
+    id: 'NFR-01',
+    title: 'Responsive design',
+    details: 'Core flows (catalog, cart, checkout) must remain usable on desktop and mobile viewport sizes.',
+  },
+  {
+    id: 'NFR-02',
+    title: 'Usability and readability',
+    details: 'Text, labels, controls, and status messages must remain readable and visually consistent across pages.',
+  },
+  {
+    id: 'NFR-03',
+    title: 'Error transparency',
+    details: 'Failures from API actions must be reflected in the UI and not shown as successful operations.',
+  },
+  {
+    id: 'NFR-04',
+    title: 'Performance baseline',
+    details: 'Common user actions (search, add to cart, checkout submission) should respond without noticeable delay.',
+  },
+  {
+    id: 'NFR-05',
+    title: 'Maintainable testability',
+    details: 'User workflows and state changes should be deterministic enough to support repeatable automated tests.',
+  },
+]
+
+const userScenarios = [
+  {
+    id: 'US-01',
+    actor: 'Shopper',
+    scenario: 'Browse and discover products',
+    expected: 'Catalog loads with complete product cards and visible actions.',
+  },
+  {
+    id: 'US-02',
+    actor: 'Shopper',
+    scenario: 'Search for a specific product type',
+    expected: 'Only products matching the entered search term are displayed.',
+  },
+  {
+    id: 'US-03',
+    actor: 'Shopper',
+    scenario: 'Review product details before buying',
+    expected: 'Detail page shows valid rating, stock status, and quantity controls.',
+  },
+  {
+    id: 'US-04',
+    actor: 'Shopper',
+    scenario: 'Manage cart with multiple different items',
+    expected: 'Quantity and total are accurate and remove action only deletes the selected item.',
+  },
+  {
+    id: 'US-05',
+    actor: 'Shopper',
+    scenario: 'Complete checkout with valid inputs',
+    expected: 'Order success appears only if checkout API returns success status.',
+  },
+  {
+    id: 'US-06',
+    actor: 'QA Engineer',
+    scenario: 'Compare behavior against requirements by version',
+    expected: 'Mismatches are identified as defects or validated as expected version-specific behavior.',
+  },
+]
+
 function BugDocPage() {
   const [activeTab, setActiveTab] = useState(1)
+  const [showBugs, setShowBugs] = useState(false)
 
   return (
     <div className="bug-page">
@@ -41,55 +142,141 @@ function BugDocPage() {
           <p>Reference guide for all known bugs in each version. Use this to practice your QA skills.</p>
         </div>
 
-        <div className="bug-tabs">
-          {[1, 2, 3].map(v => (
+        <section className="requirements-section" aria-labelledby="app-requirements">
+          <h2 id="app-requirements">Application Documentation for Test Design</h2>
+          <p>
+            Use this baseline to compare actual behavior vs expected behavior before creating test cases.
+            If the app does not meet these expectations, it should be documented as a bug unless it is a known version-specific behavior.
+          </p>
+
+          <div className="req-grid">
+            <article className="req-card">
+              <h3>Functional Requirements</h3>
+              <ul>
+                {functionalRequirements.map(item => (
+                  <li key={item.id}>
+                    <span className="req-id">{item.id}</span>
+                    <strong>{item.title}</strong>
+                    <p>{item.details}</p>
+                  </li>
+                ))}
+              </ul>
+            </article>
+
+            <article className="req-card">
+              <h3>Non-Functional Requirements</h3>
+              <ul>
+                {nonFunctionalRequirements.map(item => (
+                  <li key={item.id}>
+                    <span className="req-id">{item.id}</span>
+                    <strong>{item.title}</strong>
+                    <p>{item.details}</p>
+                  </li>
+                ))}
+              </ul>
+            </article>
+          </div>
+
+          <article className="scenario-card">
+            <h3>User Scenarios (Starting Point for Test Cases)</h3>
+            <div className="scenario-table-wrap">
+              <table className="scenario-table">
+                <thead>
+                  <tr>
+                    <th>Scenario ID</th>
+                    <th>Actor</th>
+                    <th>Scenario</th>
+                    <th>Expected Outcome</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {userScenarios.map(item => (
+                    <tr key={item.id}>
+                      <td><code className="bug-id">{item.id}</code></td>
+                      <td>{item.actor}</td>
+                      <td>{item.scenario}</td>
+                      <td>{item.expected}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <section className="bug-reveal-section" aria-labelledby="known-bugs">
+          <div className="bug-reveal-head">
+            <h2 id="known-bugs">Known Bugs (Spoiler)</h2>
             <button
-              key={v}
-              className={`bug-tab ${activeTab === v ? 'active' : ''} tab-v${v}`}
-              onClick={() => setActiveTab(v)}
+              type="button"
+              className="bug-toggle-btn"
+              onClick={() => setShowBugs(prev => !prev)}
             >
-              Version {v}
-              <span className="bug-count">{bugs[v].length} bug{bugs[v].length !== 1 ? 's' : ''}</span>
+              {showBugs ? 'Hide Known Bugs' : 'Reveal Known Bugs'}
             </button>
-          ))}
-        </div>
+          </div>
 
-        <div className="bug-info-box">
-          {activeTab === 1 && <p>⚠️ <strong>Version 1</strong> has many UI/visual bugs but backend functionality works correctly.</p>}
-          {activeTab === 2 && <p>🔧 <strong>Version 2</strong> has mostly fixed UI but contains significant backend logic bugs. Use Network DevTools to find some of them.</p>}
-          {activeTab === 3 && <p>🎯 <strong>Version 3</strong> looks great and mostly works. There is ONE hidden multi-step bug. Can you find it?</p>}
-        </div>
+          {!showBugs && (
+            <p className="bug-reveal-hint">
+              Keep this collapsed while creating test cases from requirements and user scenarios.
+              Reveal only after execution to compare expected vs discovered defects.
+            </p>
+          )}
 
-        <div className="bug-table-wrap">
-          <table className="bug-table">
-            <thead>
-              <tr>
-                <th>Bug ID</th>
-                <th>Type</th>
-                <th>Severity</th>
-                <th>Description</th>
-                <th>How to Find</th>
-              </tr>
-            </thead>
-            <tbody>
-              {bugs[activeTab].map(bug => (
-                <tr key={bug.id}>
-                  <td><code className="bug-id">{bug.id}</code></td>
-                  <td>
-                    <span className={`type-badge type-${bug.type.toLowerCase()}`}>{bug.type}</span>
-                  </td>
-                  <td>
-                    <span className="severity-badge" style={{ color: severityColor[bug.severity], background: severityColor[bug.severity] + '18' }}>
-                      {bug.severity}
-                    </span>
-                  </td>
-                  <td className="desc-cell">{bug.description}</td>
-                  <td className="find-cell">{bug.howToFind}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+          {showBugs && (
+            <>
+              <div className="bug-tabs">
+                {[1, 2, 3].map(v => (
+                  <button
+                    key={v}
+                    className={`bug-tab ${activeTab === v ? 'active' : ''} tab-v${v}`}
+                    onClick={() => setActiveTab(v)}
+                  >
+                    Version {v}
+                    <span className="bug-count">{bugs[v].length} bug{bugs[v].length !== 1 ? 's' : ''}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="bug-info-box">
+                {activeTab === 1 && <p>⚠️ <strong>Version 1</strong> has many UI/visual bugs but backend functionality works correctly.</p>}
+                {activeTab === 2 && <p>🔧 <strong>Version 2</strong> has mostly fixed UI but contains significant backend logic bugs. Use Network DevTools to find some of them.</p>}
+                {activeTab === 3 && <p>🎯 <strong>Version 3</strong> looks great and mostly works. There is ONE hidden multi-step bug. Can you find it?</p>}
+              </div>
+
+              <div className="bug-table-wrap">
+                <table className="bug-table">
+                  <thead>
+                    <tr>
+                      <th>Bug ID</th>
+                      <th>Type</th>
+                      <th>Severity</th>
+                      <th>Description</th>
+                      <th>How to Find</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {bugs[activeTab].map(bug => (
+                      <tr key={bug.id}>
+                        <td><code className="bug-id">{bug.id}</code></td>
+                        <td>
+                          <span className={`type-badge type-${bug.type.toLowerCase()}`}>{bug.type}</span>
+                        </td>
+                        <td>
+                          <span className="severity-badge" style={{ color: severityColor[bug.severity], background: severityColor[bug.severity] + '18' }}>
+                            {bug.severity}
+                          </span>
+                        </td>
+                        <td className="desc-cell">{bug.description}</td>
+                        <td className="find-cell">{bug.howToFind}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
+        </section>
       </div>
     </div>
   )
